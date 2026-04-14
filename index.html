@@ -2315,73 +2315,6 @@ document.querySelectorAll('[data-nav]').forEach(el => {
   });
 });
 
-// =====================
-// SAMPLE DATA (first run)
-// =====================
-function seedData() {
-  if (DB.getAll().length > 0) return;
-
-  const sample = [
-    {
-      id: genId(),
-      name: 'Maria Aparecida Santos',
-      birthdate: '1975-03-15',
-      age: '50',
-      cpf: '123.456.789-00',
-      phone: '(88) 98765-4321',
-      address: 'Rua das Flores, 123, Centro, Camocim-CE',
-      insurance: 'Unimed',
-      doctor: 'Dr. Carlos Oliveira',
-      obs: 'Hipertensa. Alergia à dipirona.',
-      prontuario: 'Paciente com histórico de hipertensão arterial.\nMedicamentos em uso: Losartana 50mg 1x/dia.\nAlergias: Dipirona (urticária).\n\nÚltima consulta: Pressão controlada 120/80.',
-      consultations: [{
-        id: genId(), date: '2026-03-10', type: 'Consulta',
-        doctor: 'Dr. Carlos Oliveira', cid: 'I10 - Hipertensão',
-        description: 'Paciente compareceu com queixa de cefaleia. PA: 140/90. Ajuste de medicação.',
-        prescription: 'Losartana 50mg - 1 comprimido pela manhã.',
-        createdAt: new Date().toISOString()
-      }],
-      appointments: [{
-        id: genId(), date: '2026-04-20', time: '09:00', type: 'Retorno',
-        status: 'Agendado', alertDays: 7, doctor: 'Dr. Carlos Oliveira',
-        notes: 'Retorno para verificar pressão arterial.',
-        createdAt: new Date().toISOString()
-      }],
-      history: [],
-      createdAt: new Date().toISOString()
-    },
-    {
-      id: genId(),
-      name: 'João Pedro Ferreira',
-      birthdate: '1990-07-22',
-      age: '35',
-      cpf: '987.654.321-00',
-      phone: '(88) 99123-4567',
-      address: 'Av. Beira Mar, 456, Camocim-CE',
-      insurance: 'Particular',
-      doctor: 'Dra. Ana Lima',
-      obs: 'Diabético tipo 2.',
-      prontuario: 'Paciente diabético tipo 2.\nMedicamentos: Metformina 850mg 2x/dia.\nÚltima hemoglobina glicada: 7.2%',
-      consultations: [{
-        id: genId(), date: '2026-02-28', type: 'Consulta',
-        doctor: 'Dra. Ana Lima', cid: 'E11 - Diabetes tipo 2',
-        description: 'Controle glicêmico satisfatório. Glicemia em jejum: 110mg/dL.',
-        prescription: 'Manter Metformina 850mg 2x/dia.',
-        createdAt: new Date().toISOString()
-      }],
-      appointments: [{
-        id: genId(), date: '2026-04-15', time: '14:00', type: 'Exame',
-        status: 'Agendado', alertDays: 3, doctor: 'Dra. Ana Lima',
-        notes: 'Exames de rotina: glicemia, hemoglobina glicada.',
-        createdAt: new Date().toISOString()
-      }],
-      history: [],
-      createdAt: new Date().toISOString()
-    }
-  ];
-
-  sample.forEach(p => DB.upsert(p));
-}
 
 // =====================
 // EXPORT / IMPORT / PRINT
@@ -2555,9 +2488,19 @@ function printPatient() {
 // =====================
 // INIT
 // =====================
+function removeSampleData() {
+  // Remove dados de exemplo que possam ter sido carregados anteriormente
+  const sampleCPFs = ['123.456.789-00', '987.654.321-00'];
+  const all = DB.getAll();
+  const cleaned = all.filter(p => !sampleCPFs.includes(p.cpf));
+  if (cleaned.length !== all.length) {
+    DB.save(cleaned);
+  }
+}
+
 function init() {
   updateHeaderDate();
-  seedData();
+  removeSampleData();
   renderDashboard();
 }
 
